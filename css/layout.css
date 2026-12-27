@@ -1,0 +1,162 @@
+/* ===== layout.css ===== */
+#navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 100;
+}
+
+.nav-logo {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--accent-gold);
+  white-space: nowrap;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-tab {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  background: var(--accent-purple);
+  color: #fff;
+  border-color: var(--accent-purple);
+}
+
+.nav-tab:hover:not(.active) {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+/* Draw area layout */
+.draw-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  position: relative;
+}
+
+/* Spread preview */
+.spread-preview {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 90%;
+}
+
+.spread-preview.single-preview {
+  justify-content: center;
+}
+
+.slot {
+  width: 60px;
+  height: 90px;
+  border: 2px dashed var(--border-color);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.slot.filled {
+  border-style: solid;
+  border-color: var(--accent-gold);
+}
+
+.slot-label {
+  pointer-events: none;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  justify-content: center;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-shuffle {
+  background: var(--accent-purple);
+  color: #fff;
+}
+
+.btn-shuffle:hover {
+  background: #9d4edd;
+  transform: scale(1.05);
+}
+
+/* Fullscreen spread (when complete) */
+.spread-preview.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-primary);
+  z-index: 50;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.spread-preview.fullscreen .slot {
+  width: 90px;
+  height: 135px;
+}
+
+/* Deck slide out */
+.card-deck.slid-out {
+  transform: translateX(-120%);
+  transition: transform 0.5s ease-in;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .draw-area {
+    flex-direction: column;
+  }
+  .nav-tabs {
+    gap: 2px;
+  }
+  .nav-tab {
+    padding: 4px 6px;
+    font-size: 0.75rem;
+  }
+}
