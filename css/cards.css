@@ -69,6 +69,26 @@
   white-space: nowrap;
 }
 
+/* 解牌页卡槽卡片（初始显示牌背） */
+.interp-slot-card-full.back {
+  width: 70px;
+  height: 105px;
+  border-radius: 4px;
+  background-image: url('../images/cards/back.png');
+  background-size: cover;
+  background-position: center;
+}
+
+/* 解牌预览浮窗卡片（初始显示牌背） */
+.interp-slot-card.back {
+  width: 44px;
+  height: 66px;
+  border-radius: 4px;
+  background-image: url('../images/cards/back.png');
+  background-size: cover;
+  background-position: center;
+}
+
 /* Responsive */
 @media (max-width: 400px) {
   .card-circle {

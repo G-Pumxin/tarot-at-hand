@@ -1,6 +1,6 @@
 // ===== router.js =====
 const Router = {
-  views: ['single', 'three', 'celtic', 'gallery'],
+  views: ['single', 'three', 'celtic', 'gallery', 'interpretation'],
 
   init() {
     document.querySelectorAll('.nav-tab').forEach(tab => {
@@ -16,8 +16,10 @@ const Router = {
     AppState.currentView = viewName;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-    document.getElementById(`view-${viewName}`).classList.add('active');
-    document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+    const viewEl = document.getElementById(`view-${viewName}`);
+    if (viewEl) viewEl.classList.add('active');
+    const tabEl = document.querySelector(`[data-view="${viewName}"]`);
+    if (tabEl) tabEl.classList.add('active');
   }
 };
 

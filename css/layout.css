@@ -55,6 +55,13 @@
   position: relative;
 }
 
+/* Remaining count */
+.remaining-count {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
 /* Spread preview */
 .spread-preview {
   display: flex;
@@ -159,4 +166,287 @@
     padding: 4px 6px;
     font-size: 0.75rem;
   }
+}
+
+/* ===== 解牌预览浮窗 ===== */
+.interp-preview {
+  margin-top: 16px;
+  width: 280px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.interp-title {
+  font-size: 0.85rem;
+  color: var(--accent-gold);
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.interp-slots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.interp-slot {
+  width: 44px;
+  height: 66px;
+  border: 2px dashed var(--border-color);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.interp-slot.filled {
+  border-style: solid;
+  border-color: var(--accent-gold);
+}
+
+.interp-slot-label {
+  pointer-events: none;
+}
+
+.interp-slot-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+  animation: enterFromBottom 0.5s ease-out;
+}
+
+.interp-enter {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background: var(--accent-purple);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.interp-enter:hover {
+  background: #9d4edd;
+}
+
+/* 预览浮窗放大到全屏 */
+.interp-preview.expanded {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+  padding: 40px 20px 20px;
+  transform: none !important;
+  z-index: 1000;
+  overflow-y: auto;
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.interp-preview.expanded .interp-title {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+.interp-preview.expanded .interp-slots {
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.interp-preview.expanded .interp-slot {
+  width: 80px;
+  height: 120px;
+  font-size: 0.7rem;
+}
+
+.interp-preview.expanded .interp-slot-card {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.interp-preview.expanded .interp-enter {
+  display: none !important;
+}
+
+/* ===== 解牌页面 ===== */
+.interp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.interp-header h2 {
+  font-size: 1.1rem;
+  color: var(--accent-gold);
+}
+
+.interp-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.interp-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.interp-slots-full {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.interp-slot-full {
+  width: 90px;
+  height: 135px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.interp-slot-card-full {
+  width: 70px;
+  height: 105px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+}
+
+.interp-slot-card-full.back {
+  background-image: url('../images/cards/back.png');
+}
+
+.interp-slot-number {
+  position: absolute;
+  bottom: -24px;
+  font-size: 1.6rem;
+  font-family: "Georgia", serif;
+  color: var(--accent-gold);
+  font-weight: bold;
+  pointer-events: none;
+}
+
+/* 牌面悬浮窗 */
+.card-detail-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px;
+}
+
+.card-detail-popup.hidden {
+  display: none;
+}
+
+.card-detail-popup.show {
+  display: flex;
+}
+
+.popup-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 2rem;
+  color: #fff;
+  cursor: pointer;
+  z-index: 210;
+}
+
+.popup-card {
+  width: 160px;
+  height: 240px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.popup-card-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-image: url('../images/cards/back.png');
+}
+
+.popup-name {
+  font-size: 1.5rem;
+  color: var(--accent-gold);
+  font-weight: bold;
+}
+
+.popup-reversed {
+  font-size: 1rem;
+  color: var(--accent-purple);
+  margin-top: 4px;
+}
+
+.popup-meaning {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-top: 16px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.btn-back {
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--accent-gold);
+  border: 1px solid var(--accent-gold);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-back:hover {
+  background: var(--accent-gold);
+  color: #000;
 }

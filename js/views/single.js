@@ -2,7 +2,6 @@
 const SingleView = {
   circleEl: null,
   stackEl: null,
-  previewEl: null,
   currentSelected: -1,
   isExtracting: false,
   isShuffling: false,
@@ -10,7 +9,7 @@ const SingleView = {
 
   init() {
     this.circleEl = document.getElementById('card-circle');
-    this.previewEl = document.getElementById('spread-preview');
+    this.previewEl = document.getElementById('interpretation-preview');
 
     this.renderCircle();
     this.bindEvents();
@@ -175,13 +174,12 @@ const SingleView = {
       // 抽牌：使用卡牌 ID
       const result = AppState.drawCardById(card.id);
       if (result) {
-        // 进入预览图对应位置
-        const slot = this.previewEl.querySelector(`[data-slot="${result.position}"]`);
-        if (slot) Animation.enterSlot(slot, result);
+        // 更新解牌预览浮窗对应位置
+        InterpretationView.updateSlot(result.position, result);
       }
 
-      // 重新渲染牌圈
-      this.renderCircle();
+      // 移除被抽掉的牌元素，不重新均匀排列牌堆
+      if (cardEl) cardEl.remove();
       this.currentSelected = -1;
       AppState.isExtracting = false;
 
@@ -194,7 +192,8 @@ const SingleView = {
     const spread = SPREADS[AppState.currentSpread];
     if (AppState.drawnCards.length >= spread.count) {
       AppState.spreadComplete = true;
-      Animation.expandSpread(this.previewEl, this.circleEl);
+      // 显示“进入解牌”按钮
+      InterpretationView.toggleEnterBtn(true);
     }
   },
 
@@ -216,6 +215,16 @@ const SingleView = {
       const remaining = this.getRemaining();
       if (remaining.length === 0) return;
 
+      // 清空解牌预览窗口中的已抽牌卡片
+      const interpPreview = document.getElementById('interpretation-preview');
+      const interpSlots = interpPreview.querySelectorAll('.interp-slot');
+      interpSlots.forEach(slot => {
+        const cardEl = slot.querySelector('.interp-slot-card');
+        if (cardEl) cardEl.remove();
+        slot.classList.remove('filled');
+      });
+      InterpretationView.toggleEnterBtn(false);
+
       // 第一阶段：所有牌收拢到中间（800ms）
       remaining.forEach((card, i) => {
         const cardEl = this.circleEl.children[i];
@@ -230,7 +239,7 @@ const SingleView = {
       // 第二阶段：重新洗牌并散开（800ms）
       setTimeout(() => {
         AppState.resetDeck();
-        Animation.resetSpread(this.previewEl, this.circleEl);
+        Animation.resetSpread(document.getElementById('interpretation-preview'), this.circleEl);
         this.renderCircle();
         const newRemaining = this.getRemaining();
         newRemaining.forEach((card, i) => {

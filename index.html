@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>塔罗之门</title>
+  <title>随手塔罗</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/cards.css">
@@ -12,7 +12,7 @@
   <div id="app">
     <!-- 顶部导航栏 -->
     <nav id="navbar">
-      <div class="nav-logo">🔮 塔罗之门</div>
+      <div class="nav-logo">🔮 随手塔罗</div>
       <div class="nav-tabs">
         <button class="nav-tab active" data-view="single">单张</button>
         <button class="nav-tab" data-view="three">三张牌</button>
@@ -30,22 +30,53 @@
           <div id="card-circle" class="card-circle">
             <div class="deck-hint">点击选中一张牌，向外拖动抽牌</div>
           </div>
-          <!-- 小预览图 -->
-          <div id="spread-preview" class="spread-preview single-preview">
-            <div class="slot slot-1" data-slot="0">
-              <span class="slot-label">牌</span>
-            </div>
-          </div>
         </div>
         <!-- 控制按钮 -->
         <div class="controls">
           <button id="btn-shuffle" class="btn btn-shuffle">🔀 洗牌</button>
+        </div>
+        <!-- 解牌预览浮窗（抽牌页下方） -->
+        <div id="interpretation-preview" class="interp-preview">
+          <div class="interp-title">解牌预览</div>
+          <div class="interp-slots">
+            <div class="interp-slot interp-slot-0" data-slot="0"></div>
+          </div>
+          <div class="interp-enter" id="btn-enter-interp" style="display:none;">进入解牌</div>
         </div>
       </div>
 
       <!-- 三张牌视图（预留） -->
       <div id="view-three" class="view">
         <div class="placeholder">三张牌阵 - 开发中</div>
+      </div>
+
+      <!-- 解牌视图 -->
+      <div id="view-interpretation" class="view">
+        <header class="interp-header">
+          <button id="btn-back-to-draw" class="btn btn-back">← 返回抽牌</button>
+          <h2>解牌页面</h2>
+        </header>
+        <div class="interp-content">
+          <div class="interp-reading">
+            <div class="interp-slots-full" id="interp-slots-full">
+              <!-- 解牌槽位，由 JS 动态填充 -->
+            </div>
+            <div class="interp-text" id="interp-text">
+              <!-- 解牌文字，由 JS 动态填充 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 牌面悬浮窗（初始隐藏，点击牌后显示） -->
+        <div id="card-detail-popup" class="card-detail-popup hidden">
+          <div class="popup-close" id="popup-close">×</div>
+          <div class="popup-card">
+            <div class="popup-card-face" id="popup-card-face"></div>
+          </div>
+          <div class="popup-name" id="popup-name"></div>
+          <div class="popup-reversed" id="popup-reversed"></div>
+          <div class="popup-meaning" id="popup-meaning">这里是释义</div>
+        </div>
       </div>
 
       <!-- 凯尔特十字视图（预留） -->
@@ -65,6 +96,7 @@
   <script src="js/core/router.js"></script>
   <script src="js/core/animation.js"></script>
   <script src="js/views/single.js"></script>
+  <script src="js/views/interpretation.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
