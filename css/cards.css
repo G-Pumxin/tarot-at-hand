@@ -13,7 +13,7 @@
   width: 64px;
   height: 96px;
   border-radius: 6px;
-  background: url('../images/cards/back.png') center/cover no-repeat;
+  background: url('../images/cards/000-牌背.png') center/cover no-repeat;
   box-shadow: 1px 1px 6px rgba(0,0,0,0.4);
   cursor: pointer;
   transition: transform 0.2s;
@@ -55,7 +55,7 @@
 }
 
 .slot-card.back {
-  background-image: url('../images/cards/back.png');
+  background-image: url('../images/cards/000-牌背.png');
 }
 
 /* Hint text */
@@ -74,7 +74,7 @@
   width: 70px;
   height: 105px;
   border-radius: 4px;
-  background-image: url('../images/cards/back.png');
+  background-image: url('../images/cards/000-牌背.png');
   background-size: cover;
   background-position: center;
 }
@@ -84,7 +84,7 @@
   width: 44px;
   height: 66px;
   border-radius: 4px;
-  background-image: url('../images/cards/back.png');
+  background-image: url('../images/cards/000-牌背.png');
   background-size: cover;
   background-position: center;
 }
@@ -103,4 +103,55 @@
   .circle-card.selected {
     transform: scale(1.2) translateX(8px);
   }
+}
+
+/* ===== 图鉴页面 ===== */
+.gallery-header {
+  text-align: center;
+  font-size: 1.1rem;
+  color: var(--accent-gold);
+  font-weight: bold;
+  padding: 12px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.gallery-card:hover {
+  transform: scale(1.08);
+}
+
+.gallery-card-face {
+  width: 64px;
+  height: 96px;
+  border-radius: 6px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.gallery-card-name {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.2;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

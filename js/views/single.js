@@ -28,7 +28,12 @@ const SingleView = {
     const count = remaining.length;
     const centerX = 150; // 圆圈中心 X
     const centerY = 150; // 圆圈中心 Y
-    const radius = 130;  // 牌放置半径
+
+    // 320° 圆环：缺口在底部中央
+    // 极坐标：水平向右为 0°，逆时针为正；z-index 按排列顺序递增，最后一张（70°，缺口左侧）在最表面
+    const radius = 125;
+    const startDeg = 110; // 缺口右侧（左下方偏右）
+    const totalDegrees = 320;
 
     remaining.forEach((card, i) => {
       const el = document.createElement('div');
@@ -36,17 +41,18 @@ const SingleView = {
       el.dataset.index = i;
       el.dataset.cardId = card.id;
 
-      // 均匀分布在圆周上，顺时针，从顶部开始
-      const angle = (i / count) * 360 - 90;
-      const rad = (angle * Math.PI) / 180;
-      const x = centerX + Math.cos(rad) * radius;
-      const y = centerY + Math.sin(rad) * radius;
+      const t = count > 1 ? i / (count - 1) : 0;
+      const angleDeg = startDeg + t * totalDegrees;
+      const angle = angleDeg * Math.PI / 180;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius;
 
-      // 卡片中心对齐圆周点
       el.style.left = `${x - 32}px`;
       el.style.top = `${y - 48}px`;
-      el.style.transform = `rotate(${angle + 90}deg)`;
-      el.dataset.angle = angle;
+      el.style.transform = `rotate(${angleDeg + 90}deg)`;
+      // z-index 按排列顺序递增，最后一张（70°，缺口左侧）在最表面
+      el.style.zIndex = i;
+      el.dataset.angle = angleDeg;
       el.dataset.cx = centerX;
       el.dataset.cy = centerY;
       el.dataset.radius = radius;
@@ -78,10 +84,10 @@ const SingleView = {
     this.lastY = clientY;
     this.isDragging = true;
 
-    // 找出点击的卡片
+    // 找出点击的卡片（使用当前 DOM 位置，避免抽牌后索引偏移）
     const target = e.target.closest('.circle-card');
     if (target) {
-      const index = parseInt(target.dataset.index);
+      const index = Array.from(this.circleEl.children).indexOf(target);
       this.selectIndex(index);
       // 记录起始位置
       const cardEl = this.circleEl.children[index];
@@ -107,14 +113,17 @@ const SingleView = {
     if (this.currentSelected >= 0) {
       const cardEl = this.circleEl.children[this.currentSelected];
       if (cardEl) {
-        // 累计位移（使用 left/top，不受 rotate 影响）
+        // 拖动时临时关掉 transition，避免动画干扰跟手
+        cardEl.style.transition = 'none';
+
         if (!cardEl.dataset.offsetX) cardEl.dataset.offsetX = '0';
         if (!cardEl.dataset.offsetY) cardEl.dataset.offsetY = '0';
         cardEl.dataset.offsetX = String(parseFloat(cardEl.dataset.offsetX) + deltaX);
         cardEl.dataset.offsetY = String(parseFloat(cardEl.dataset.offsetY) + deltaY);
 
-        cardEl.style.left = `${parseFloat(cardEl.dataset.startLeft || cardEl.style.left) + parseFloat(cardEl.dataset.offsetX)}px`;
-        cardEl.style.top = `${parseFloat(cardEl.dataset.startTop || cardEl.style.top) + parseFloat(cardEl.dataset.offsetY)}px`;
+        // translate 放在 rotate 前面，使拖动方向与光标一致（屏幕坐标系）
+        const angle = parseFloat(cardEl.dataset.angle || 0) + 90;
+        cardEl.style.transform = `translate(${cardEl.dataset.offsetX}px, ${cardEl.dataset.offsetY}px) rotate(${angle}deg)`;
       }
     }
   },
@@ -189,11 +198,17 @@ const SingleView = {
   },
 
   checkSpreadComplete() {
-    const spread = SPREADS[AppState.currentSpread];
-    if (AppState.drawnCards.length >= spread.count) {
+    const spread = TAROT_SPREADS[AppState.currentSpread];
+    if (spread && AppState.drawnCards.length >= spread.count) {
       AppState.spreadComplete = true;
       // 显示“进入解牌”按钮
       InterpretationView.toggleEnterBtn(true);
+      // 按钮显示后重新缩放预览窗口，避免按钮被压出窗口外
+      setTimeout(() => {
+        if (window.SpreadView && typeof window.SpreadView.scalePreviewContent === 'function') {
+          window.SpreadView.scalePreviewContent();
+        }
+      }, 100);
     }
   },
 
@@ -256,7 +271,7 @@ const SingleView = {
         // 强制回流
         void this.circleEl.offsetWidth;
 
-        // 再启用过渡并移动到最终位置
+        // 再启用过渡并移动到最终位置（320° 圆环布局）
         newRemaining.forEach((card, i) => {
           const cardEl = this.circleEl.children[i];
           if (cardEl) {
@@ -264,14 +279,18 @@ const SingleView = {
             const count = newRemaining.length;
             const centerX = 150;
             const centerY = 150;
-            const radius = 130;
-            const angle = (i / count) * 360 - 90;
-            const rad = (angle * Math.PI) / 180;
-            const x = centerX + Math.cos(rad) * radius;
-            const y = centerY + Math.sin(rad) * radius;
+            const radius = 125;
+            const totalDegrees = 320;
+            const startDeg = 110;
+            const t = count > 1 ? i / (count - 1) : 0;
+            const angleDeg = startDeg + t * totalDegrees;
+            const angle = angleDeg * Math.PI / 180;
+            const x = centerX + Math.cos(angle) * radius;
+            const y = centerY + Math.sin(angle) * radius;
             cardEl.style.left = `${x - 32}px`;
             cardEl.style.top = `${y - 48}px`;
-            cardEl.style.transform = `rotate(${angle + 90}deg)`;
+            cardEl.style.transform = `rotate(${angleDeg + 90}deg)`;
+            cardEl.style.zIndex = i;
           }
         });
 

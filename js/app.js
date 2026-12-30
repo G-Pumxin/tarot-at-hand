@@ -4,4 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
   Router.init();
   SingleView.init();
   InterpretationView.init();
+  GalleryView.init();
+  SpreadView.init();
 });

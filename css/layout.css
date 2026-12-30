@@ -171,7 +171,9 @@
 /* ===== 解牌预览浮窗 ===== */
 .interp-preview {
   margin-top: 16px;
-  width: 280px;
+  width: 260px;
+  max-width: 90vw;
+  height: 300px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
@@ -181,6 +183,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
 }
 
 .interp-title {
@@ -192,14 +195,18 @@
 }
 
 .interp-slots {
-  display: flex;
+  display: grid;
   gap: 6px;
-  justify-content: center;
+  width: auto;
+  justify-items: center;
+  margin: 0 auto;
 }
 
 .interp-slot {
-  width: 44px;
-  height: 66px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   border: 2px dashed var(--border-color);
   border-radius: 6px;
   display: flex;
@@ -210,6 +217,8 @@
   position: relative;
   overflow: hidden;
   transition: all 0.3s;
+  grid-row: 1;
+  grid-column: 1;
 }
 
 .interp-slot.filled {
@@ -228,6 +237,28 @@
   background-size: cover;
   background-position: center;
   animation: enterFromBottom 0.5s ease-out;
+}
+
+/* 凯尔特十字第2张牌横置（预览窗口） */
+.interp-slot.rotated-slot {
+  overflow: visible;
+}
+
+.interp-slot.rotated-slot .interp-slot-card {
+  width: 66px;
+  height: 44px;
+  transform: rotate(90deg);
+  transform-origin: center;
+}
+
+.interp-slot-label.label-right {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.55rem;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .interp-enter {
@@ -270,7 +301,6 @@
 
 .interp-preview.expanded .interp-slots {
   gap: 16px;
-  flex-wrap: wrap;
   margin-bottom: 20px;
 }
 
@@ -287,7 +317,12 @@
 }
 
 .interp-preview.expanded .interp-enter {
-  display: none !important;
+  width: 100%;
+  max-width: 200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 10px 20px;
+  font-size: 1rem;
 }
 
 /* ===== 解牌页面 ===== */
@@ -321,10 +356,14 @@
 }
 
 .interp-slots-full {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  gap: 16px;
+  width: 100%;
   justify-content: center;
-  flex-wrap: wrap;
+  justify-items: center;
+  align-content: start;
+  margin: 0 auto;
+  max-width: 640px;
 }
 
 .interp-slot-full {
@@ -336,18 +375,42 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  perspective: 800px;
 }
 
-.interp-slot-card-full {
+.interp-card-inner {
   width: 70px;
   height: 105px;
+  position: relative;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.interp-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.interp-card-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   border-radius: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.interp-card-back {
+  background-image: url('../images/cards/000-牌背.png');
   background-size: cover;
   background-position: center;
 }
 
-.interp-slot-card-full.back {
-  background-image: url('../images/cards/back.png');
+.interp-card-front {
+  background-size: cover;
+  background-position: center;
+  transform: rotateY(180deg);
 }
 
 .interp-slot-number {
@@ -358,6 +421,45 @@
   color: var(--accent-gold);
   font-weight: bold;
   pointer-events: none;
+}
+
+.interp-slot-full .interp-slot-card-full {
+  transition: all 0.3s;
+}
+
+/* 凯尔特十字第2张牌横置 */
+.interp-slot-card-full.rotated {
+  width: 105px;
+  height: 70px;
+  transform: rotate(90deg) !important;
+  transform-origin: center;
+}
+
+/* 横置牌的序号和标签移到右侧，避免与第1张牌重叠 */
+.label-right {
+  position: absolute;
+  right: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  bottom: auto;
+  left: auto;
+}
+
+.interp-slot-number.label-right {
+  font-size: 1.6rem;
+  font-family: "Georgia", serif;
+  color: var(--accent-gold);
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.interp-slot-label-full.label-right {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+  width: 60px;
 }
 
 /* 牌面悬浮窗 */
@@ -413,7 +515,7 @@
   border-radius: 8px;
   background-size: cover;
   background-position: center;
-  background-image: url('../images/cards/back.png');
+  background-image: url('../images/cards/000-牌背.png');
 }
 
 .popup-name {
@@ -429,11 +531,48 @@
 }
 
 .popup-meaning {
-  font-size: 1rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
   margin-top: 16px;
-  text-align: center;
-  line-height: 1.6;
+  text-align: left;
+  line-height: 1.7;
+  max-width: 340px;
+  width: 100%;
+}
+
+.popup-field {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.popup-label {
+  color: var(--accent-gold);
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.popup-value {
+  color: var(--text-primary);
+}
+
+.popup-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.popup-section-title {
+  color: var(--accent-gold);
+  font-weight: bold;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.popup-section-body {
+  color: var(--text-secondary);
+  line-height: 1.7;
 }
 
 .btn-back {
@@ -449,4 +588,162 @@
 .btn-back:hover {
   background: var(--accent-gold);
   color: #000;
+}
+
+/* ===== 展开法下拉菜单 ===== */
+.nav-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 100;
+  padding: 4px 0;
+}
+
+.dropdown-menu.hidden {
+  display: none;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+  background: var(--bg-hover);
+  color: var(--accent-gold);
+}
+
+/* ===== 展开法视图 ===== */
+.spread-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.spread-header h2 {
+  font-size: 1.1rem;
+  color: var(--accent-gold);
+}
+
+.spread-content {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.spread-desc {
+  margin-bottom: 12px;
+}
+
+.spread-desc-text {
+  font-size: 1rem;
+  color: var(--text-primary);
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.spread-usage {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.spread-layout-note {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent-gold);
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.spread-positions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spread-position {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.spread-pos-id {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.spread-pos-body {
+  flex: 1;
+}
+
+.spread-pos-name {
+  font-weight: bold;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.spread-pos-meaning {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 2px;
+}
+
+.spread-pos-location {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.btn-confirm-spread {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--accent-gold);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-confirm-spread:hover {
+  opacity: 0.85;
 }

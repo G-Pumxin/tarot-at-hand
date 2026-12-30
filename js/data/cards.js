@@ -24,17 +24,18 @@ const TAROT_CARDS = [
   { id: 19, name: "太阳", nameEn: "The Sun", suit: "major", upright: "快乐、成功、活力", reversed: "过度乐观、延迟、悲伤" },
   { id: 20, name: "审判", nameEn: "Judgement", suit: "major", upright: "觉醒、重生、inner calling", reversed: "自我怀疑、拒绝改变" },
   { id: 21, name: "世界", nameEn: "The World", suit: "major", upright: "完成、成就、旅行", reversed: "未完成、缺乏 closure" },
-  // 小阿尔卡那（简化：每套4张代表）
+  // 小阿尔卡那（每套14张：Ace, Two~Ten, Page, Knight, Queen, King）
   ...Array.from({length: 56}, (_, i) => {
     const suits = ["wands", "cups", "swords", "pentacles"];
     const suitNames = { wands: "权杖", cups: "圣杯", swords: "宝剑", pentacles: "星币" };
     const suit = suits[Math.floor(i / 14)];
-    const num = (i % 14) + 1;
+    const rankIndex = i % 14;
     const ranks = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+    const rankCn = { Ace: "王牌", Two: "二", Three: "三", Four: "四", Five: "五", Six: "六", Seven: "七", Eight: "八", Nine: "九", Ten: "十", Page: "侍从", Knight: "骑士", Queen: "王后", King: "国王" };
     return {
       id: 22 + i,
-      name: `${suitNames[suit]}${num}`,
-      nameEn: `${ranks[i % 14]} of ${suit.charAt(0).toUpperCase() + suit.slice(1)}`,
+      name: `${suitNames[suit]}${rankCn[ranks[rankIndex]]}`,
+      nameEn: `${ranks[rankIndex]} of ${suit.charAt(0).toUpperCase() + suit.slice(1)}`,
       suit: suit,
       upright: `${suitNames[suit]}元素的正面能量`,
       reversed: `${suitNames[suit]}元素的负面能量`
@@ -42,12 +43,7 @@ const TAROT_CARDS = [
   })
 ];
 
-// 牌阵定义
-const SPREADS = {
-  single: { name: "单张", positions: ["当前状况"], count: 1 },
-  three: { name: "三张牌", positions: ["过去", "现在", "未来"], count: 3 },
-  celtic: { name: "凯尔特十字", positions: ["现状","阻碍","基础","过去","可能","未来","自我","环境","希望恐惧","结果"], count: 10 }
-};
+// 牌阵定义已迁移至 js/data/spreads.js
 
 // 图片路径生成
 function getCardImage(card) {

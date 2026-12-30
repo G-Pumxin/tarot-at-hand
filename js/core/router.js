@@ -1,9 +1,11 @@
 // ===== router.js =====
 const Router = {
-  views: ['single', 'three', 'celtic', 'gallery', 'interpretation'],
+  views: ['single', 'gallery', 'interpretation', 'spread'],
 
   init() {
     document.querySelectorAll('.nav-tab').forEach(tab => {
+      // 跳过下拉菜单触发按钮（它有自己的事件处理）
+      if (tab.id === 'btn-spread') return;
       tab.addEventListener('click', () => {
         this.switchView(tab.dataset.view);
       });
